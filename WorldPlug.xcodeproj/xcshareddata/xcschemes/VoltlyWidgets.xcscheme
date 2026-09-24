@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "5D6E7F809001122334455667"
                BuildableName = "VoltlyWidgets.appex"
+               BlueprintName = "VoltlyWidgets"
                ReferencedContainer = "container:WorldPlug.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -30,6 +31,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C1290446E04FB233F2D0D3FC"
                BuildableName = "WorldPlug.app"
+               BlueprintName = "WorldPlug"
                ReferencedContainer = "container:WorldPlug.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -61,6 +63,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C1290446E04FB233F2D0D3FC"
             BuildableName = "WorldPlug.app"
+            BlueprintName = "WorldPlug"
             ReferencedContainer = "container:WorldPlug.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -96,6 +99,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C1290446E04FB233F2D0D3FC"
             BuildableName = "WorldPlug.app"
+            BlueprintName = "WorldPlug"
             ReferencedContainer = "container:WorldPlug.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

@@ -1,4 +1,5 @@
 import Analytics
+import Foundation
 import Observation
 import Repository
 
@@ -13,6 +14,9 @@ final class SavedCountriesViewModel {
     private let analyticsTracker: any AnalyticsTracker
 
     private(set) var countries: [Country] = []
+    private(set) var savedCountries: [Country] = []
+    private(set) var freeLimitHintSavedCountryCount: Int?
+    private(set) var removalFeedbackTrigger = 0
     var selectedCountry: Country?
 
     init(
@@ -25,23 +29,37 @@ final class SavedCountriesViewModel {
         self.travelPreferencesStore = travelPreferencesStore
         self.homeCountryViewModel = homeCountryViewModel
         self.analyticsTracker = analyticsTracker
+
+        refreshSavedCountries()
     }
 
     var homeCountryCode: String { homeCountryViewModel.homeCountryCode }
 
-    var savedCountries: [Country] {
-        let countriesByCode = Dictionary(uniqueKeysWithValues: countries.map { ($0.code, $0) })
-        return travelPreferencesStore.savedCountryCodes.compactMap { countriesByCode[$0] }
+    func updateCountries(_ countries: [Country]) {
+        self.countries = countries
+        refreshSavedCountries()
     }
 
-    /// "2 of 3 saved", so a free user discovers the ceiling here rather than being surprised by a
-    /// paywall on their fourth star. `nil` for premium, which has no ceiling to report.
-    var freeLimitHint: String? {
+    /// Updates the values rendered by the list when either source changes. Keeping these derived
+    /// values in the model prevents a dictionary build and a filtering pass on every view update.
+    func refreshSavedCountries() {
         let savedCountryCodes = travelPreferencesStore.savedCountryCodes
+        let countriesByCode = Dictionary(uniqueKeysWithValues: countries.map { ($0.code, $0) })
+        savedCountries = savedCountryCodes.compactMap { countriesByCode[$0] }
+
         guard SavedCountryLimit.remaining(
             savedCountryCodes: savedCountryCodes,
             isPremium: premiumEntitlement.isPremium
         ) != nil else {
+            freeLimitHintSavedCountryCount = nil
+            return
+        }
+
+        freeLimitHintSavedCountryCount = savedCountryCodes.count
+    }
+
+    func freeLimitHint(locale: Locale) -> String? {
+        guard let freeLimitHintSavedCountryCount else {
             return nil
         }
 
@@ -49,13 +67,10 @@ final class SavedCountriesViewModel {
         // Passing pre-formatted `String`s makes `String(format:)` interpret their memory addresses
         // as integers, which produces an implausibly large count in the UI.
         return LocalizationKeys.savedCountriesFreeLimit.string(
-            savedCountryCodes.count,
-            SavedCountryLimit.free
+            freeLimitHintSavedCountryCount,
+            SavedCountryLimit.free,
+            locale: locale
         )
-    }
-
-    func updateCountries(_ countries: [Country]) {
-        self.countries = countries
     }
 
     func screenAppeared() {
@@ -71,5 +86,7 @@ final class SavedCountriesViewModel {
         if selectedCountry?.code == code {
             selectedCountry = nil
         }
+        refreshSavedCountries()
+        removalFeedbackTrigger += 1
     }
 }

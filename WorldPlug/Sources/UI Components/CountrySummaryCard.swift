@@ -48,16 +48,16 @@ struct CountrySummaryCard: View {
     private var accessibilitySummary: String {
         var components = [
             country.localizedName(in: locale),
-            "\(String(localized: LocalizationKeys.accessibilityVoltage)): \(country.voltage)",
-            "\(String(localized: LocalizationKeys.accessibilityFrequency)): \(country.frequency)"
+            "\(LocalizationKeys.accessibilityVoltage.string()): \(country.voltage)",
+            "\(LocalizationKeys.accessibilityFrequency.string()): \(country.frequency)"
         ]
 
         if isHomeCountry {
-            components.append(String(localized: LocalizationKeys.homeCountryBadge))
+            components.append(LocalizationKeys.homeCountryBadge.string())
         }
 
         if let compatibility {
-            components.append(String(localized: compatibility.title))
+            components.append(compatibility.title.string())
         }
 
         return components.joined(separator: ", ")

@@ -50,13 +50,13 @@ enum AppDebugOverrides {
                     returnDate: returnDate,
                     devices: [
                         PackDevice(
-                            name: String(localized: LocalizationKeys.tripCheckDevicePhone),
+                            name: LocalizationKeys.tripCheckDevicePhone.string(),
                             symbolName: "iphone",
                             voltage: "100-240V",
                             frequency: "50/60Hz"
                         ),
                         PackDevice(
-                            name: String(localized: LocalizationKeys.tripCheckDeviceHairDryer),
+                            name: LocalizationKeys.tripCheckDeviceHairDryer.string(),
                             symbolName: "wind",
                             voltage: "220-240V",
                             frequency: "50Hz"
@@ -69,7 +69,7 @@ enum AppDebugOverrides {
                     returnDate: calendar.date(byAdding: .day, value: 50, to: now) ?? returnDate,
                     devices: [
                         PackDevice(
-                            name: String(localized: LocalizationKeys.tripCheckDeviceLaptop),
+                            name: LocalizationKeys.tripCheckDeviceLaptop.string(),
                             symbolName: "laptopcomputer",
                             voltage: "100-240V",
                             frequency: "50/60Hz"
@@ -84,7 +84,7 @@ enum AppDebugOverrides {
                     returnDate: calendar.date(byAdding: .day, value: -21, to: now) ?? now,
                     devices: [
                         PackDevice(
-                            name: String(localized: LocalizationKeys.tripCheckDeviceCamera),
+                            name: LocalizationKeys.tripCheckDeviceCamera.string(),
                             symbolName: "camera",
                             voltage: "100-240V",
                             frequency: "50/60Hz"

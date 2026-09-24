@@ -22,7 +22,6 @@ struct CountryDetailView<ViewModel: CountryDetailViewModelType>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: ViewModel
     @State private var selectedPlug: Plug?
-    @State private var dismissAfterSheet = false
     private let presentation: CountryDetailPresentation
     private let onClose: (() -> Void)?
 
@@ -43,6 +42,7 @@ struct CountryDetailView<ViewModel: CountryDetailViewModelType>: View {
         .navigationTitle(countryName)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .appEntityIdentifier(
             EntityIdentifier(for: CountryEntity.self, identifier: viewModel.country.code)
         )
@@ -102,9 +102,6 @@ struct CountryDetailView<ViewModel: CountryDetailViewModelType>: View {
         }
         .onChange(of: horizontalSizeClass) { _, _ in
             updateInfoSheetPresentation()
-        }
-        .onDisappear {
-            viewModel.isInfoSheetPresented = false
         }
         .homeCountrySync(viewModel: viewModel)
         .navigationDestination(item: $selectedPlug) { plug in
@@ -216,7 +213,7 @@ struct CountryDetailView<ViewModel: CountryDetailViewModelType>: View {
     }
 
     private var usesInlineInspector: Bool {
-        presentation == .adaptiveSplitDetail && horizontalSizeClass != .compact
+        presentation == .adaptiveSplitDetail && horizontalSizeClass == .regular
     }
 
     private var usesSheetPresentation: Bool {
@@ -247,7 +244,7 @@ struct CountryDetailView<ViewModel: CountryDetailViewModelType>: View {
     /// this catalog's opaque keys.
     private var homeCountryConfirmationMessage: String {
         viewModel.isHomeCountry
-            ? String(localized: LocalizationKeys.homeCountryRemoveConfirmationMessage)
+            ? LocalizationKeys.homeCountryRemoveConfirmationMessage.string()
             : LocalizationKeys.homeCountryUpdateConfirmationMessage.string(countryName)
     }
 
@@ -270,18 +267,11 @@ private extension CountryDetailView {
     }
 
     func handleInfoSheetDismissed() {
-        if dismissAfterSheet {
-            dismissAfterSheet = false
-            closeDetail()
-            return
-        }
-
         presentPendingPlug()
     }
 
     func handleBackNavigation() {
-        dismissAfterSheet = true
-        viewModel.isInfoSheetPresented = false
+        closeDetail()
     }
 
     func closeDetail() {
@@ -539,7 +529,7 @@ private struct CountryPlugCompatibilityGroup<ViewModel: CountryDetailViewModelTy
                     // order. `count.formatted()` keeps the numeral locale-aware.
                     Text(
                         LocalizationKeys.compatibilityGroupCount.string(
-                            String(localized: compatibility.title),
+                            compatibility.title.string(),
                             plugs.count.formatted()
                         )
                     )

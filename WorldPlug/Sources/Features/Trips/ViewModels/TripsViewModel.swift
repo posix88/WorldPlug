@@ -151,7 +151,7 @@ final class TripsViewModel {
     /// `Int` would emit ASCII digits.
     private static func safetySummary(_ assessments: [DeviceSafetyAssessment]) -> String {
         guard !assessments.isEmpty else {
-            return String(localized: LocalizationKeys.tripsRowNoDevices)
+            return LocalizationKeys.tripsRowNoDevices.string()
         }
 
         return DeviceSafetyStatus.allCases.compactMap { status in
@@ -160,7 +160,7 @@ final class TripsViewModel {
                 return nil
             }
 
-            return "\(count.formatted()) \(String(localized: status.title))"
+            return "\(count.formatted()) \(status.title.string())"
         }
         .joined(separator: " · ")
     }

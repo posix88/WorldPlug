@@ -25,7 +25,7 @@ final class PlugDetailViewModel: PlugDetailViewModelType {
     var shareText: String {
         LocalizationKeys.plugShareText.string(
             LocalizationKeys.plugTypePrefix.string(plug.id),
-            String(localized: plug.plugType.shortInfoResource),
+            plug.plugType.shortInfoResource.string(),
             plug.pinDiameter,
             plug.pinSpacing,
             plug.ratedAmperage
@@ -69,7 +69,7 @@ final class PreviewPlugDetailViewModel: PlugDetailViewModelType {
     init(plug: Plug) {
         self.plug = plug
         self.description = plug.plugType.shortInfoResource
-        self.shareText = "\(plug.id): \(String(localized: plug.plugType.shortInfoResource))"
+        self.shareText = "\(plug.id): \(plug.plugType.shortInfoResource.string())"
     }
 }
 #endif

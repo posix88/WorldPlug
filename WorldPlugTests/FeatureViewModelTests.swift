@@ -315,6 +315,29 @@ struct FeatureViewModelTests {
         viewModel.removeSavedCountry(code: "IT")
 
         #expect(store.preferences.savedCountryCodes.isEmpty)
+        #expect(viewModel.removalFeedbackTrigger == 1)
+    }
+
+    @Test("saved countries refresh their cached list after a store update")
+    func savedCountriesRefreshCachedListAfterStoreUpdate() {
+        let italy = Country(code: "IT", voltage: "230V", frequency: "50Hz", flagUnicode: "🇮🇹")
+        let japan = Country(code: "JP", voltage: "100V", frequency: "50/60Hz", flagUnicode: "🇯🇵")
+        let store = PreviewTravelPreferencesStore(
+            preferences: TravelPreferences(savedCountryCodes: ["IT"])
+        )
+        let viewModel = SavedCountriesViewModel(
+            premiumEntitlement: PreviewPremiumEntitlement(isPremium: true),
+            travelPreferencesStore: store,
+            homeCountryViewModel: PreviewHomeCountryViewModel(),
+            analyticsTracker: NoopAnalyticsTracker()
+        )
+        viewModel.updateCountries([italy, japan])
+
+        store.toggleSavedCountry(code: "IT")
+        store.toggleSavedCountry(code: "JP")
+        viewModel.refreshSavedCountries()
+
+        #expect(viewModel.savedCountries.map(\.code) == ["JP"])
     }
 
     @Test("saved-country free-limit hint supplies integer format arguments")
@@ -330,9 +353,10 @@ struct FeatureViewModelTests {
         )
 
         #expect(
-            viewModel.freeLimitHint == LocalizationKeys.savedCountriesFreeLimit.string(
+            viewModel.freeLimitHint(locale: .current) == LocalizationKeys.savedCountriesFreeLimit.string(
                 1,
-                SavedCountryLimit.free
+                SavedCountryLimit.free,
+                locale: .current
             )
         )
     }

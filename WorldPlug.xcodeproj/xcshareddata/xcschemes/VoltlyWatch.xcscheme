@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C0FFEE100000000000000006"
                BuildableName = "VoltlyWatch.app"
+               BlueprintName = "VoltlyWatch"
                ReferencedContainer = "container:WorldPlug.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -30,6 +31,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C1290446E04FB233F2D0D3FC"
                BuildableName = "WorldPlug.app"
+               BlueprintName = "WorldPlug"
                ReferencedContainer = "container:WorldPlug.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>

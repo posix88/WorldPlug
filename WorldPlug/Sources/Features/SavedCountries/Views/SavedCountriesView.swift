@@ -14,9 +14,10 @@ struct SavedCountriesView: View {
     @Environment(\.premiumEntitlement) private var premiumEntitlement
     @Environment(\.travelPreferencesStore) private var travelPreferencesStore
     @Environment(\.analyticsTracker) private var analyticsTracker
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query(sort: \Country.code) private var countries: [Country]
     @State private var viewModel: SavedCountriesViewModel
-    @State private var removalFeedbackTrigger = 0
+    @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
 
     init(
         premiumEntitlement: any PremiumEntitlementProviding,
@@ -37,9 +38,13 @@ struct SavedCountriesView: View {
     var body: some View {
         @Bindable var viewModel = viewModel
 
-        NavigationStack {
-            content
+        NavigationSplitView(
+            columnVisibility: .constant(.all),
+            preferredCompactColumn: $preferredCompactColumn
+        ) {
+            SavedCountriesContent(viewModel: viewModel)
                 .navigationTitle(LocalizationKeys.savedCountriesTitle)
+                .navigationBarTitleDisplayMode(.large)
                 .background { AppMeshBackground() }
                 .onAppear {
                     viewModel.updateCountries(countries)
@@ -48,77 +53,146 @@ struct SavedCountriesView: View {
                 .onChange(of: countries.count) { _, _ in
                     viewModel.updateCountries(countries)
                 }
+        } detail: {
+            NavigationStack {
+                SavedCountryDetail(
+                    selectedCountry: $viewModel.selectedCountry,
+                    preferredCompactColumn: $preferredCompactColumn,
+                    premiumEntitlement: premiumEntitlement,
+                    travelPreferencesStore: travelPreferencesStore,
+                    analyticsTracker: analyticsTracker
+                )
+            }
         }
-        .sensoryFeedback(.success, trigger: removalFeedbackTrigger)
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: travelPreferencesStore.savedCountryCodes) { _, _ in
+            viewModel.refreshSavedCountries()
+        }
+        .onChange(of: premiumEntitlement.isPremium) { _, _ in
+            viewModel.refreshSavedCountries()
+        }
+        .onChange(of: horizontalSizeClass) { _, sizeClass in
+            guard sizeClass == .compact else {
+                return
+            }
+
+            preferredCompactColumn = .sidebar
+        }
+        .sensoryFeedback(.success, trigger: viewModel.removalFeedbackTrigger)
     }
+}
 
-    private var content: some View {
-        ScrollView {
-            LazyVStack(spacing: .md) {
-                if viewModel.savedCountries.isEmpty {
-                    ContentUnavailableView(
-                        LocalizationKeys.savedCountriesEmptyTitle,
-                        systemImage: "star",
-                        description: Text(LocalizationKeys.savedCountriesEmptyDescription)
+// MARK: - SavedCountriesContent
+
+private struct SavedCountriesContent: View {
+    @Bindable var viewModel: SavedCountriesViewModel
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        List(selection: $viewModel.selectedCountry) {
+            if viewModel.savedCountries.isEmpty {
+                ContentUnavailableView(
+                    LocalizationKeys.savedCountriesEmptyTitle,
+                    systemImage: "star",
+                    description: Text(LocalizationKeys.savedCountriesEmptyDescription)
+                )
+                .padding(.top, .special)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            } else {
+                ForEach(viewModel.savedCountries) { country in
+                    SavedCountryRow(
+                        country: country,
+                        homeCountryCode: viewModel.homeCountryCode,
+                        viewModel: viewModel
                     )
-                    .padding(.top, .special)
-                } else {
-                    ForEach(viewModel.savedCountries) { country in
-                        savedCountryRow(country)
-                    }
+                    .listRowInsets(
+                        EdgeInsets(top: .xs, leading: .xxl, bottom: .xs, trailing: .xxl)
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
 
-                    if let hint = viewModel.freeLimitHint {
-                        Text(hint)
-                            .font(.caption)
-                            .foregroundStyle(.textLight)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, .sm)
-                    }
+                if let hint = viewModel.freeLimitHint(locale: locale) {
+                    Text(hint)
+                        .font(.caption)
+                        .foregroundStyle(.textLight)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, .sm)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
             }
-            .padding(.horizontal, .xxl)
-            .padding(.vertical, .md)
         }
-        .swipeActionsContainer()
+        .listStyle(.plain)
         .scrollBounceBehavior(.basedOnSize)
+        .scrollContentBackground(.hidden)
         .accessibilityIdentifier("savedCountries.premiumContent")
-        .navigationDestination(item: $viewModel.selectedCountry) { country in
-            CountryDetailView(
-                country: country,
-                premiumEntitlement: premiumEntitlement,
-                travelPreferencesStore: travelPreferencesStore,
-                analyticsTracker: analyticsTracker
-            )
-        }
     }
+}
 
-    private func savedCountryRow(_ country: Country) -> some View {
-        Button {
-            viewModel.selectedCountry = country
-        } label: {
+// MARK: - SavedCountryRow
+
+private struct SavedCountryRow: View {
+    let country: Country
+    let homeCountryCode: String
+    let viewModel: SavedCountriesViewModel
+
+    var body: some View {
+        NavigationLink(value: country) {
             CountrySummaryCard(
                 country: country,
                 compatibility: nil,
-                isHomeCountry: country.code == viewModel.homeCountryCode
+                isHomeCountry: country.code == homeCountryCode
             )
         }
         .buttonStyle(.plain)
+        .navigationLinkIndicatorVisibility(.hidden)
         .accessibilityIdentifier("savedCountry.\(country.code)")
         .appEntityIdentifier(
             EntityIdentifier(for: CountryEntity.self, identifier: country.code)
         )
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive) {
-                removeSavedCountry(code: country.code)
+                viewModel.removeSavedCountry(code: country.code)
             } label: {
                 Image(systemName: "star.slash.fill")
             }
         }
     }
+}
 
-    private func removeSavedCountry(code: String) {
-        viewModel.removeSavedCountry(code: code)
-        removalFeedbackTrigger += 1
+// MARK: - SavedCountryDetail
+
+private struct SavedCountryDetail: View {
+    @Binding var selectedCountry: Country?
+    @Binding var preferredCompactColumn: NavigationSplitViewColumn
+    let premiumEntitlement: any PremiumEntitlementProviding
+    let travelPreferencesStore: any TravelPreferencesStoring
+    let analyticsTracker: any AnalyticsTracker
+
+    var body: some View {
+        if let country = selectedCountry {
+            CountryDetailView(
+                country: country,
+                premiumEntitlement: premiumEntitlement,
+                travelPreferencesStore: travelPreferencesStore,
+                analyticsTracker: analyticsTracker,
+                presentation: .adaptiveSplitDetail,
+                onClose: closeDetail
+            )
+            .id(country.code)
+        } else {
+            ContentUnavailableView(
+                LocalizationKeys.savedCountriesTitle,
+                systemImage: "star.fill"
+            )
+        }
+    }
+
+    private func closeDetail() {
+        selectedCountry = nil
+        preferredCompactColumn = .sidebar
     }
 }
 

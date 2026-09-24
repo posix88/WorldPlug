@@ -203,7 +203,7 @@ private struct TripDevicesSection: View {
 private struct TripDevicesEmptyState: View {
     var body: some View {
         HStack(alignment: .top, spacing: .lg) {
-            SFSymbols.powerPlug.image
+            SFSymbols.boltCircle.image
                 .font(.title3)
                 .foregroundStyle(.textLighter)
                 .frame(width: DesignTokens.Size.smallIcon)
@@ -509,16 +509,21 @@ private struct TripDisclaimerView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text(LocalizationKeys.tripCheckDisclaimer)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
+                VStack(alignment: .leading, spacing: .md) {
+                    Text(LocalizationKeys.tripCheckDisclaimerTitle)
+                        .font(.title)
+                        .foregroundStyle(.primary)
+                    
+                    Text(LocalizationKeys.tripCheckDisclaimer)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding()
             }
             .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle(LocalizationKeys.tripCheckDisclaimerTitle)
-            .navigationBarTitleDisplayMode(.large)
-            .background { Color.backgroundSurface.ignoresSafeArea() }
+            .navigationBarTitleDisplayMode(.inline)
+            .background { AppMeshBackground() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {

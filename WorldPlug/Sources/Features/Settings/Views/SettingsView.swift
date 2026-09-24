@@ -146,7 +146,7 @@ private struct SettingsTravelSection: View {
                 LabeledContent(LocalizationKeys.settingsHomeCountry) {
                     Text(
                         settingsCountryName(viewModel.homeCountry, locale: locale)
-                            ?? String(localized: LocalizationKeys.settingsHomeCountryNone)
+                            ?? LocalizationKeys.settingsHomeCountryNone.string()
                     )
                 }
             }
@@ -178,7 +178,7 @@ private struct SettingsWidgetsSection: View {
                 LabeledContent(LocalizationKeys.favoriteWidgetTitle) {
                     Text(
                         settingsCountryName(viewModel.favoriteWidgetCountry, locale: locale)
-                            ?? String(localized: LocalizationKeys.favoriteWidgetNoSelection)
+                            ?? LocalizationKeys.favoriteWidgetNoSelection.string()
                     )
                 }
             }
@@ -273,7 +273,7 @@ private struct SettingsAboutSection: View {
             }
 
             // `ShareLink(item:)` shares a value, not a label — it needs a real `String`.
-            ShareLink(item: String(localized: LocalizationKeys.settingsShareText)) {
+            ShareLink(item: LocalizationKeys.settingsShareText.string()) {
                 Text(LocalizationKeys.settingsShare)
             }
         }

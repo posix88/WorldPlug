@@ -78,7 +78,7 @@ enum TripSafetyChecker {
             return DeviceSafetyAssessment(
                 device: device,
                 status: .checkLabel,
-                message: String(localized: LocalizationKeys.tripCheckMessageMissingVoltage)
+                message: LocalizationKeys.tripCheckMessageMissingVoltage.string()
             )
         }
         guard VoltageCompatibility.deviceInputSupports(trimmedVoltage, destinationSupply: destination.voltage) else {
@@ -106,7 +106,7 @@ enum TripSafetyChecker {
             return DeviceSafetyAssessment(
                 device: device,
                 status: .homeCountryRequired,
-                message: String(localized: LocalizationKeys.tripCheckMessageSetHome)
+                message: LocalizationKeys.tripCheckMessageSetHome.string()
             )
         }
 
@@ -117,8 +117,8 @@ enum TripSafetyChecker {
             device: device,
             status: allHomePlugsMatch ? .ready : .adapterNeeded,
             message: allHomePlugsMatch
-                ? String(localized: LocalizationKeys.tripCheckMessageReady)
-                : String(localized: LocalizationKeys.tripCheckMessageAdapter)
+                ? LocalizationKeys.tripCheckMessageReady.string()
+                : LocalizationKeys.tripCheckMessageAdapter.string()
         )
     }
 }

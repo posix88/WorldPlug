@@ -15,6 +15,17 @@ enum StringCatalog: String {
 // MARK: - LocalizedStringResource + formatting
 
 extension LocalizedStringResource {
+    /// Resolves this resource with an explicit locale. `String(localized:)` accepts a
+    /// `String.LocalizationValue` on the app's current SDK, not a resource directly.
+    func resolved(locale: Locale = .autoupdatingCurrent) -> String {
+        String(
+            localized: String.LocalizationValue(key),
+            table: table,
+            bundle: .main,
+            locale: locale
+        )
+    }
+
     /// Resolves this resource to a `String`, substituting positional format arguments.
     ///
     /// Needed because this project uses *opaque* keys (`"plug.type.prefix"`) whose catalog
@@ -24,8 +35,11 @@ extension LocalizedStringResource {
     ///
     /// Passing `locale:` is the part that matters: `String(format:)` without it renders numbers as
     /// ASCII 0-9 regardless of the user's locale, which is wrong for user-facing text.
-    func string(_ arguments: CVarArg...) -> String {
-        String(format: String(localized: self), locale: .autoupdatingCurrent, arguments: arguments)
+    func string(
+        _ arguments: CVarArg...,
+        locale: Locale = .autoupdatingCurrent
+    ) -> String {
+        String(format: resolved(locale: locale), locale: locale, arguments: arguments)
     }
 }
 

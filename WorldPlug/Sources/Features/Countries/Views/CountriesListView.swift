@@ -260,7 +260,7 @@ struct CountriesListView<ViewModel: CountriesListViewModelType>: View {
     private var homeCountryConfirmationMessage: String {
         guard !viewModel.isPendingHomeCountryRemoval,
               let pendingHomeCountry = viewModel.pendingHomeCountry else {
-            return String(localized: LocalizationKeys.homeCountryRemoveConfirmationMessage)
+            return LocalizationKeys.homeCountryRemoveConfirmationMessage.string()
         }
 
         return LocalizationKeys.homeCountryUpdateConfirmationMessage.string(
@@ -287,7 +287,6 @@ private struct CountryResultsView<ViewModel: CountriesListViewModelType>: View {
         }
         .listStyle(.plain)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .swipeActionsContainer()
         .accessibilityIdentifier("countries.list")
         .accessibilityElement(children: .contain)
         .accessibilityLabel(LocalizationKeys.accessibilityCountriesList)

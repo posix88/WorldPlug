@@ -291,7 +291,7 @@ final class PreviewCountryDetailViewModel: CountryDetailViewModelType {
 
     var mapLabelSubtitle: String {
         mapFocus == nil
-            ? String(localized: LocalizationKeys.countryDetailMapLocating)
+            ? LocalizationKeys.countryDetailMapLocating.string()
             : "\(country.voltage) • \(country.frequency)"
     }
 
