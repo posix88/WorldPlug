@@ -76,6 +76,15 @@ final class WorldPlugUITests: XCTestCase {
         snapshot("05_saved")
     }
 
+    func testSettings() {
+        let app = XCUIApplication()
+        let settingsTab = app.tabBars.buttons["tab.settings"]
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
+        settingsTab.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["settings.form"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.deviceLibrary"].exists)
+    }
+
     private var isItalianSnapshot: Bool {
         Snapshot.deviceLanguage.localizedCaseInsensitiveContains("it")
     }

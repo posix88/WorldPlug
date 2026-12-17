@@ -13,6 +13,7 @@ struct TripDetailView: View {
     @Environment(\.requestReview) private var requestReview
     @State private var viewModel: TripDetailViewModel
     private let premiumEntitlement: any PremiumEntitlementProviding
+    private let travelPreferencesStore: any TravelPreferencesStoring
     private let countries: [Country]
 
     init(
@@ -36,6 +37,7 @@ struct TripDetailView: View {
             )
         )
         self.premiumEntitlement = premiumEntitlement
+        self.travelPreferencesStore = travelPreferencesStore
         self.countries = countries
     }
 
@@ -71,6 +73,21 @@ struct TripDetailView: View {
                     countries: countries,
                     onSave: viewModel.saveTrip
                 )
+            }
+            .sheet(
+                isPresented: $viewModel.isDeviceLibraryPresented,
+                onDismiss: viewModel.librarySelectionSheetDismissed
+            ) {
+                NavigationStack {
+                    DeviceLibraryView(
+                        travelPreferencesStore: travelPreferencesStore,
+                        premiumEntitlement: premiumEntitlement,
+                        selectedDeviceProfileIDs: Set(
+                            viewModel.trip.devices.compactMap(\.libraryProfileID)
+                        ),
+                        onSelectDevice: viewModel.selectLibraryDevice
+                    )
+                }
             }
             .sheet(isPresented: $viewModel.isPremiumPaywallPresented) {
                 PremiumPaywallView(source: .trips)
@@ -338,6 +355,17 @@ private struct TripAddDeviceSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("trip.detail.addDevice")
+
+            Button(action: viewModel.browseDeviceLibrary) {
+                Label(LocalizationKeys.deviceLibraryAddFrom, systemImage: "tray.full")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.voltTint)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(LocalizationKeys.deviceLibraryOpenHint)
+            .accessibilityIdentifier("trip.detail.addFromLibrary")
         }
         .groupedCellSurface()
     }
@@ -438,7 +466,7 @@ private struct TripMetricTile: View {
 
 // MARK: - PackDeviceEditorSheet
 
-private struct PackDeviceEditorSheet: View {
+struct PackDeviceEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var path: [PackDeviceEditorRoute]
     @Binding var scannerValues: DeviceLabelValues?
@@ -513,7 +541,7 @@ private struct TripDisclaimerView: View {
                     Text(LocalizationKeys.tripCheckDisclaimerTitle)
                         .font(.title)
                         .foregroundStyle(.primary)
-                    
+
                     Text(LocalizationKeys.tripCheckDisclaimer)
                         .font(.body)
                         .foregroundStyle(.secondary)

@@ -208,11 +208,45 @@ enum LocalizationKeys {
     static let tripDetailDevicesEmptyTitle = LocalizedStringResource("trip.detail.devices.empty.title")
     static let tripDetailDevicesEmptyDescription = LocalizedStringResource("trip.detail.devices.empty.description")
 
+    // MARK: - Device Library
+
+    static let deviceLibraryTitle = LocalizedStringResource("device.library.title")
+    static let deviceLibrarySelectTitle = LocalizedStringResource("device.library.select.title")
+    static let deviceLibraryEmptyTitle = LocalizedStringResource("device.library.empty.title")
+    static let deviceLibraryEmptyDescription = LocalizedStringResource("device.library.empty.description")
+    static let deviceLibraryAdd = LocalizedStringResource("device.library.add")
+    static let deviceLibraryAddFrom = LocalizedStringResource("device.library.add.from")
+    static let deviceLibraryAdded = LocalizedStringResource("device.library.added")
+    static let deviceLibraryEdit = LocalizedStringResource("device.library.edit")
+    static let deviceLibraryDelete = LocalizedStringResource("device.library.delete")
+    static let deviceLibraryEditHint = LocalizedStringResource(
+        "accessibility.device.library.edit",
+        table: StringCatalog.accessibility.rawValue
+    )
+    static let deviceLibraryCreateHint = LocalizedStringResource(
+        "accessibility.device.library.create",
+        table: StringCatalog.accessibility.rawValue
+    )
+    static let deviceLibrarySelectHint = LocalizedStringResource(
+        "accessibility.device.library.select",
+        table: StringCatalog.accessibility.rawValue
+    )
+    static let deviceLibraryAlreadyAddedHint = LocalizedStringResource(
+        "accessibility.device.library.already.added",
+        table: StringCatalog.accessibility.rawValue
+    )
+    static let deviceLibraryOpenHint = LocalizedStringResource(
+        "accessibility.device.library.open",
+        table: StringCatalog.accessibility.rawValue
+    )
+    static let deviceLibraryDismissHint = LocalizedStringResource(
+        "accessibility.device.library.dismiss",
+        table: StringCatalog.accessibility.rawValue
+    )
+
     // MARK: - Settings
 
     static let settingsTitle = LocalizedStringResource("settings.title")
-    static let settingsOpen = LocalizedStringResource("settings.open")
-    static let settingsDone = LocalizedStringResource("settings.done")
     static let settingsSectionTravel = LocalizedStringResource("settings.section.travel")
     static let settingsSectionWidgets = LocalizedStringResource("settings.section.widgets")
     static let settingsSectionPremium = LocalizedStringResource("settings.section.premium")

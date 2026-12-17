@@ -267,6 +267,64 @@ struct FeatureViewModelTests {
         #expect(store.preferences.trips.first?.devices == [device])
     }
 
+    @Test("adding a library device to a trip creates a separate trip device")
+    func tripDetailAddsLibraryDeviceAsCopy() throws {
+        let profile = PackDevice(
+            name: "Travel adapter",
+            symbolName: "powerplug.fill",
+            voltage: "100-240V",
+            frequency: "50/60Hz"
+        )
+        let trip = Trip(countryCode: "JP")
+        let store = PreviewTravelPreferencesStore(
+            preferences: TravelPreferences(trips: [trip], deviceLibrary: [profile])
+        )
+        let viewModel = TripDetailViewModel(
+            trip: trip,
+            countries: [],
+            homeCountry: nil,
+            travelPreferencesStore: store,
+            premiumEntitlement: PreviewPremiumEntitlement(isPremium: true),
+            requestsReviewAfterAppearance: false,
+            analyticsTracker: NoopAnalyticsTracker()
+        )
+
+        #expect(viewModel.addDeviceFromLibrary(profile))
+        #expect(!viewModel.addDeviceFromLibrary(profile))
+
+        let addedDevice = try #require(store.preferences.trips.first?.devices.first)
+        #expect(addedDevice.id != profile.id)
+        #expect(addedDevice.libraryProfileID == profile.id)
+        #expect(addedDevice.name == profile.name)
+        #expect(addedDevice.symbolName == profile.symbolName)
+        #expect(addedDevice.voltage == profile.voltage)
+        #expect(addedDevice.frequency == profile.frequency)
+        #expect(store.preferences.deviceLibrary == [profile])
+    }
+
+    @Test("adding a library device still respects the free trip device limit")
+    func tripDetailLibraryAddRespectsFreeDeviceLimit() {
+        let packedDevice = PackDevice(name: "Phone", voltage: "100-240V")
+        let profile = PackDevice(name: "Laptop", voltage: "100-240V")
+        let trip = Trip(countryCode: "JP", devices: [packedDevice])
+        let store = PreviewTravelPreferencesStore(
+            preferences: TravelPreferences(trips: [trip], deviceLibrary: [profile])
+        )
+        let viewModel = TripDetailViewModel(
+            trip: trip,
+            countries: [],
+            homeCountry: nil,
+            travelPreferencesStore: store,
+            premiumEntitlement: PreviewPremiumEntitlement(isPremium: false),
+            requestsReviewAfterAppearance: false,
+            analyticsTracker: NoopAnalyticsTracker()
+        )
+
+        #expect(!viewModel.addDeviceFromLibrary(profile))
+        #expect(viewModel.isPremiumPaywallPresented)
+        #expect(store.preferences.trips.first?.devices == [packedDevice])
+    }
+
     @Test("past trips do not count against the free trip limit")
     func pastTripsDoNotCountAgainstFreeLimit() {
         let pastTrip = Trip(
@@ -298,6 +356,40 @@ struct FeatureViewModelTests {
         viewModel.name = "  Laptop  "
 
         #expect(viewModel.makeDevice().name == "Laptop")
+    }
+
+    @Test("editing a copied library device preserves its profile identity")
+    func packDeviceEditorPreservesLibraryProfileIdentity() {
+        let profileID = UUID()
+        let device = PackDevice(
+            name: "Laptop",
+            voltage: "100-240V",
+            libraryProfileID: profileID
+        )
+        let viewModel = PackDeviceEditorViewModel(
+            device: device,
+            premiumEntitlement: PreviewPremiumEntitlement(isPremium: true)
+        )
+
+        #expect(viewModel.makeDevice().libraryProfileID == profileID)
+    }
+
+    @Test("device library profiles can be added, edited, and removed")
+    func deviceLibraryProfilesCanBeManaged() {
+        let store = PreviewTravelPreferencesStore()
+        let viewModel = DeviceLibraryViewModel(travelPreferencesStore: store)
+        let profile = PackDevice(name: "Laptop", voltage: "100-240V")
+
+        viewModel.saveDevice(profile)
+        #expect(viewModel.devices == [profile])
+
+        var updatedProfile = profile
+        updatedProfile.frequency = "50/60Hz"
+        viewModel.saveDevice(updatedProfile)
+        #expect(viewModel.devices == [updatedProfile])
+
+        viewModel.removeDevice(id: profile.id)
+        #expect(viewModel.devices.isEmpty)
     }
 
     @Test("saved countries removal does not toggle a removed country back on")

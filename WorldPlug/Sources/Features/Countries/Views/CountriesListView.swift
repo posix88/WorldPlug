@@ -17,7 +17,6 @@ struct CountriesListView<ViewModel: CountriesListViewModelType>: View {
     @Environment(\.analyticsTracker) private var analyticsTracker
     @Environment(\.homeCountryViewModel) private var homeCountryViewModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var isSettingsPresented = false
     @State private var isCompatibilityGuidePresented = false
     @State private var isHomeCountryPickerPresented = false
     @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
@@ -164,23 +163,6 @@ struct CountriesListView<ViewModel: CountriesListViewModelType>: View {
                             )
                         }
                     }
-
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            isSettingsPresented = true
-                        } label: {
-                            Label(LocalizationKeys.settingsOpen, systemImage: "gearshape")
-                        }
-                        .accessibilityIdentifier("countries.settings")
-                    }
-                }
-                .fullScreenCover(isPresented: $isSettingsPresented) {
-                    SettingsView(
-                        premiumEntitlement: premiumEntitlement,
-                        travelPreferencesStore: travelPreferencesStore,
-                        homeCountryViewModel: homeCountryViewModel,
-                        analyticsTracker: analyticsTracker
-                    )
                 }
                 .sheet(isPresented: $isCompatibilityGuidePresented) {
                     CompatibilityGuideView()

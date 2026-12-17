@@ -19,6 +19,9 @@ struct TravelPreferencesTests {
                     returnDate: returnDate,
                     name: "Tokyo"
                 )
+            ],
+            deviceLibrary: [
+                PackDevice(name: "Travel adapter", voltage: "100-240V", frequency: "50/60Hz")
             ]
         )
 
@@ -26,6 +29,34 @@ struct TravelPreferencesTests {
         let decodedPreferences = try JSONDecoder().decode(TravelPreferences.self, from: data)
 
         #expect(decodedPreferences == preferences)
+    }
+
+    @Test("preferences written before the device library default it to empty")
+    func decodesPreferencesWithoutDeviceLibrary() throws {
+        let data = Data(
+            """
+            {"homeCountryCode":"GB","savedCountryCodes":["JP"],"favoriteWidgetCountryCode":"JP","trips":[]}
+            """.utf8
+        )
+
+        let preferences = try JSONDecoder().decode(TravelPreferences.self, from: data)
+
+        #expect(preferences.homeCountryCode == "GB")
+        #expect(preferences.savedCountryCodes == ["JP"])
+        #expect(preferences.deviceLibrary.isEmpty)
+    }
+
+    @Test("existing trip devices decode without a library profile id")
+    func decodesPackDeviceWithoutLibraryProfileID() throws {
+        let data = Data(
+            """
+            {"id":"00000000-0000-0000-0000-000000000001","name":"Adapter","symbolName":"powerplug.fill","voltage":"100-240V","frequency":"50/60Hz"}
+            """.utf8
+        )
+
+        let device = try JSONDecoder().decode(PackDevice.self, from: data)
+
+        #expect(device.libraryProfileID == nil)
     }
 
     // MARK: - currentTrip

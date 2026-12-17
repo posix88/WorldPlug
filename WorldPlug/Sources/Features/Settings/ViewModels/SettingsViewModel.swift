@@ -8,6 +8,7 @@ import Repository
 enum SettingsRoute: Hashable {
     case homeCountryPicker
     case favoriteWidgetPicker
+    case deviceLibrary
 }
 
 // MARK: - SettingsViewModel

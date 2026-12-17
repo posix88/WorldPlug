@@ -8,17 +8,37 @@ public struct TravelPreferences: Codable, Equatable, Sendable {
     public var savedCountryCodes: [String]
     public var favoriteWidgetCountryCode: String?
     public var trips: [Trip]
+    public var deviceLibrary: [PackDevice]
 
     public init(
         homeCountryCode: String = "",
         savedCountryCodes: [String] = [],
         favoriteWidgetCountryCode: String? = nil,
-        trips: [Trip] = []
+        trips: [Trip] = [],
+        deviceLibrary: [PackDevice] = []
     ) {
         self.homeCountryCode = homeCountryCode
         self.savedCountryCodes = savedCountryCodes
         self.favoriteWidgetCountryCode = favoriteWidgetCountryCode
         self.trips = trips
+        self.deviceLibrary = deviceLibrary
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case homeCountryCode
+        case savedCountryCodes
+        case favoriteWidgetCountryCode
+        case trips
+        case deviceLibrary
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.homeCountryCode = try container.decode(String.self, forKey: .homeCountryCode)
+        self.savedCountryCodes = try container.decode([String].self, forKey: .savedCountryCodes)
+        self.favoriteWidgetCountryCode = try container.decodeIfPresent(String.self, forKey: .favoriteWidgetCountryCode)
+        self.trips = try container.decode([Trip].self, forKey: .trips)
+        self.deviceLibrary = try container.decodeIfPresent([PackDevice].self, forKey: .deviceLibrary) ?? []
     }
 
     public func currentTrip(now: Date = .now, calendar: Calendar = .current) -> Trip? {
@@ -91,18 +111,21 @@ public struct PackDevice: Codable, Equatable, Hashable, Identifiable, Sendable {
     public var symbolName: String
     public var voltage: String
     public var frequency: String
+    public var libraryProfileID: UUID?
 
     public init(
         id: UUID = UUID(),
         name: String,
         symbolName: String = "powerplug.fill",
         voltage: String,
-        frequency: String = ""
+        frequency: String = "",
+        libraryProfileID: UUID? = nil
     ) {
         self.id = id
         self.name = name
         self.symbolName = symbolName
         self.voltage = voltage
         self.frequency = frequency
+        self.libraryProfileID = libraryProfileID
     }
 }

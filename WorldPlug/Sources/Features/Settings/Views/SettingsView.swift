@@ -6,17 +6,16 @@ import SwiftUI
 
 // MARK: - SettingsView
 
-/// Presented as a full-screen cover from the Countries tab's gear. Full-screen rather than a
-/// half-sheet because it pushes its own sub-screens (the two country pickers) and because it is
-/// where settings will keep accumulating.
+/// The Settings tab's root screen, with its own navigation stack for settings sub-screens.
 struct SettingsView: View {
     // `locale` and `requestReview` moved down to the sections that read them. A keypath
     // `@Environment` declaration subscribes the view to that key whether or not the body
     // references it, so leaving them here would have kept re-evaluating this whole `Form` on
     // every locale change for nothing.
-    @Environment(\.dismiss) private var dismiss
     @Query(sort: \Country.code) private var countries: [Country]
     @State private var viewModel: SettingsViewModel
+    private let premiumEntitlement: any PremiumEntitlementProviding
+    private let travelPreferencesStore: any TravelPreferencesStoring
 
     init(
         premiumEntitlement: any PremiumEntitlementProviding,
@@ -32,6 +31,8 @@ struct SettingsView: View {
                 analyticsTracker: analyticsTracker
             )
         )
+        self.premiumEntitlement = premiumEntitlement
+        self.travelPreferencesStore = travelPreferencesStore
     }
 
     var body: some View {
@@ -40,6 +41,7 @@ struct SettingsView: View {
         NavigationStack(path: $viewModel.navigationPath) {
             Form {
                 SettingsTravelSection(viewModel: viewModel)
+                SettingsDeviceLibrarySection()
                 SettingsWidgetsSection(viewModel: viewModel)
                 SettingsPremiumSection(viewModel: viewModel)
                 SettingsAboutSection(viewModel: viewModel)
@@ -65,16 +67,6 @@ struct SettingsView: View {
                 }
             } message: {
                 Text(viewModel.restoreFailureMessage ?? "")
-            }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label(LocalizationKeys.generalClose, systemImage: "xmark")
-                    }
-                    .accessibilityIdentifier("settings.done")
-                }
             }
             .onAppear {
                 viewModel.updateCountries(countries)
@@ -115,6 +107,12 @@ struct SettingsView: View {
                 title: LocalizationKeys.favoriteWidgetTitle,
                 screen: .settings,
                 allowsNoSelection: true
+            )
+
+        case .deviceLibrary:
+            DeviceLibraryView(
+                travelPreferencesStore: travelPreferencesStore,
+                premiumEntitlement: premiumEntitlement
             )
         }
     }
@@ -192,6 +190,21 @@ private struct SettingsWidgetsSection: View {
                     ? LocalizationKeys.settingsFavoriteWidgetFooter
                     : LocalizationKeys.settingsFavoriteWidgetNeedsSaved
             )
+        }
+        .groupedCellSurface()
+    }
+}
+
+// MARK: - SettingsDeviceLibrarySection
+
+private struct SettingsDeviceLibrarySection: View {
+    var body: some View {
+        Section {
+            NavigationLink(value: SettingsRoute.deviceLibrary) {
+                Label(LocalizationKeys.deviceLibraryTitle, systemImage: "bolt.horizontal.circle")
+            }
+            .accessibilityHint(LocalizationKeys.deviceLibraryOpenHint)
+            .accessibilityIdentifier("settings.deviceLibrary")
         }
         .groupedCellSurface()
     }

@@ -39,7 +39,9 @@ final class TripDetailViewModel {
     var isPremiumPaywallPresented = false
     var isTripEditorPresented = false
     var isDisclaimerPresented = false
+    var isDeviceLibraryPresented = false
     var scannedValues: DeviceLabelValues?
+    private var pendingLibraryDevice: PackDevice?
 
     init(
         trip: Trip,
@@ -76,7 +78,6 @@ final class TripDetailViewModel {
     }
 
     var isPast: Bool { trip.isPast() }
-
     func screenAppeared(requestReview: () -> Void) {
         analyticsTracker.track(.deviceSafetyResultViewed)
         // Pick up edits made elsewhere (another device via iCloud, or the trip editor sheet) so
@@ -120,6 +121,49 @@ final class TripDetailViewModel {
         }
 
         presentDeviceEditor(for: nil)
+    }
+
+    func browseDeviceLibrary() {
+        isDeviceLibraryPresented = true
+    }
+
+    func selectLibraryDevice(_ device: PackDevice) {
+        pendingLibraryDevice = device
+        isDeviceLibraryPresented = false
+    }
+
+    func librarySelectionSheetDismissed() {
+        guard let pendingLibraryDevice else {
+            return
+        }
+
+        self.pendingLibraryDevice = nil
+        addDeviceFromLibrary(pendingLibraryDevice)
+    }
+
+    @discardableResult
+    func addDeviceFromLibrary(_ device: PackDevice) -> Bool {
+        guard !trip.devices.contains(where: { $0.libraryProfileID == device.id }) else {
+            return false
+        }
+        guard premiumEntitlement.isPremium || trip.devices.isEmpty else {
+            analyticsTracker.track(.tripLimitReached)
+            isPremiumPaywallPresented = true
+            return false
+        }
+
+        trip.devices.append(
+            PackDevice(
+                name: device.name,
+                symbolName: device.symbolName,
+                voltage: device.voltage,
+                frequency: device.frequency,
+                libraryProfileID: device.id
+            )
+        )
+        analyticsTracker.track(.tripCheckCompleted)
+        persistTrip()
+        return true
     }
 
     /// Opens the same editor on an existing device. The free-device limit deliberately isn't

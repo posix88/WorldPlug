@@ -7,6 +7,7 @@ enum AppTab: Hashable {
     case countries
     case trips
     case saved
+    case settings
 }
 
 // MARK: - AppNavigationModel

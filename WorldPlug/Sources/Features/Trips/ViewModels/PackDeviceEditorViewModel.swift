@@ -12,6 +12,7 @@ final class PackDeviceEditorViewModel {
     /// `nil` when adding, set when editing — `makeDevice()` reuses it so an edit replaces the
     /// device instead of appending a second one.
     private let editingDeviceID: UUID?
+    private let libraryProfileID: UUID?
 
     var name: String
     var symbolName: String
@@ -23,6 +24,7 @@ final class PackDeviceEditorViewModel {
 
     init(device: PackDevice? = nil, premiumEntitlement: any PremiumEntitlementProviding) {
         self.editingDeviceID = device?.id
+        self.libraryProfileID = device?.libraryProfileID
         self.name = device?.name ?? ""
         self.symbolName = device?.symbolName ?? DeviceIconOption.all[0].symbolName
         // A stored value has to be mapped back onto the wheel's options or the picker opens with
@@ -84,7 +86,8 @@ final class PackDeviceEditorViewModel {
             name: normalizedName,
             symbolName: symbolName,
             voltage: voltage,
-            frequency: frequency
+            frequency: frequency,
+            libraryProfileID: libraryProfileID
         )
     }
 

@@ -54,6 +54,18 @@ struct RootTabView: View {
                 Label(LocalizationKeys.savedCountriesTitle, systemImage: "star.fill")
                     .accessibilityIdentifier("tab.saved")
             }
+
+            Tab(value: AppTab.settings) {
+                SettingsView(
+                    premiumEntitlement: premiumEntitlement,
+                    travelPreferencesStore: travelPreferencesStore,
+                    homeCountryViewModel: homeCountryViewModel,
+                    analyticsTracker: analyticsTracker
+                )
+            } label: {
+                Label(LocalizationKeys.settingsTitle, systemImage: "gearshape")
+                    .accessibilityIdentifier("tab.settings")
+            }
         }
         .tint(.voltTint)
         .onAppIntentExecution(OpenCountryIntent.self) { intent in

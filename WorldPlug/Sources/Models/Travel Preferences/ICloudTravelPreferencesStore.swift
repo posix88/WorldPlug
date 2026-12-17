@@ -27,6 +27,7 @@ protocol TravelPreferencesStoring: AnyObject {
     var trips: [Trip] { get }
     var favoriteWidgetCountryCode: String? { get }
     var homeCountryCode: String { get }
+    var deviceLibrary: [PackDevice] { get }
     /// The one trip the widgets and Siri talk about, derived from `trips`.
     var currentTrip: Trip? { get }
 
@@ -36,6 +37,8 @@ protocol TravelPreferencesStoring: AnyObject {
     func isSavedCountry(code: String) -> Bool
     func saveTrip(_ trip: Trip)
     func removeTrip(id: UUID)
+    func saveLibraryDevice(_ device: PackDevice)
+    func removeLibraryDevice(id: UUID)
     func setFavoriteWidgetCountry(code: String?)
 }
 
@@ -81,6 +84,7 @@ final class ICloudTravelPreferencesStore: TravelPreferencesStoring {
     private(set) var trips: [Trip] = []
     private(set) var favoriteWidgetCountryCode: String?
     private(set) var homeCountryCode: String = ""
+    private(set) var deviceLibrary: [PackDevice] = []
 
     /// Derived from the `trips` projection rather than from `preferences`, so reading it doesn't
     /// drag in the rest of the blob. Not cached: it depends on today's date as much as on the
@@ -94,6 +98,7 @@ final class ICloudTravelPreferencesStore: TravelPreferencesStoring {
         trips = preferences.trips
         favoriteWidgetCountryCode = preferences.favoriteWidgetCountryCode
         homeCountryCode = preferences.homeCountryCode
+        deviceLibrary = preferences.deviceLibrary
     }
 
     init(
@@ -230,6 +235,31 @@ final class ICloudTravelPreferencesStore: TravelPreferencesStoring {
         analyticsTracker.track(.tripRemoved)
     }
 
+    func saveLibraryDevice(_ device: PackDevice) {
+        var updatedPreferences = preferences
+        if let index = updatedPreferences.deviceLibrary.firstIndex(where: { $0.id == device.id }) {
+            guard updatedPreferences.deviceLibrary[index] != device else {
+                return
+            }
+
+            updatedPreferences.deviceLibrary[index] = device
+        } else {
+            updatedPreferences.deviceLibrary.append(device)
+        }
+        preferences = updatedPreferences
+    }
+
+    func removeLibraryDevice(id: UUID) {
+        var updatedPreferences = preferences
+        updatedPreferences.deviceLibrary.removeAll { $0.id == id }
+
+        guard updatedPreferences != preferences else {
+            return
+        }
+
+        preferences = updatedPreferences
+    }
+
     func setFavoriteWidgetCountry(code: String?) {
         let countryCode = code.map(Self.normalizedCountryCode)
         guard let countryCode else {
@@ -261,6 +291,7 @@ final class ICloudTravelPreferencesStore: TravelPreferencesStoring {
             mirrorWidgetValues()
             return
         }
+
         TravelPreferencesStorage.persist(preferences, to: iCloudStore)
         mirrorWidgetValues()
     }
@@ -302,6 +333,7 @@ final class NullTravelPreferencesStore: TravelPreferencesStoring, Sendable {
     @MainActor var trips: [Trip] { [] }
     @MainActor var favoriteWidgetCountryCode: String? { nil }
     @MainActor var homeCountryCode: String { "" }
+    @MainActor var deviceLibrary: [PackDevice] { [] }
     @MainActor var currentTrip: Trip? { nil }
 
     @MainActor func reloadFromICloud() {}
@@ -309,6 +341,8 @@ final class NullTravelPreferencesStore: TravelPreferencesStoring, Sendable {
     @MainActor func isSavedCountry(code: String) -> Bool { false }
     @MainActor func saveTrip(_ trip: Trip) {}
     @MainActor func removeTrip(id: UUID) {}
+    @MainActor func saveLibraryDevice(_ device: PackDevice) {}
+    @MainActor func removeLibraryDevice(id: UUID) {}
     @MainActor func setFavoriteWidgetCountry(code: String?) {}
 }
 
@@ -333,6 +367,7 @@ final class PreviewTravelPreferencesStore: TravelPreferencesStoring {
     private(set) var trips: [Trip] = []
     private(set) var favoriteWidgetCountryCode: String?
     private(set) var homeCountryCode: String = ""
+    private(set) var deviceLibrary: [PackDevice] = []
 
     var currentTrip: Trip? {
         TravelPreferences.currentTrip(among: trips)
@@ -348,6 +383,7 @@ final class PreviewTravelPreferencesStore: TravelPreferencesStoring {
         trips = preferences.trips
         favoriteWidgetCountryCode = preferences.favoriteWidgetCountryCode
         homeCountryCode = preferences.homeCountryCode
+        deviceLibrary = preferences.deviceLibrary
     }
 
     func reloadFromICloud() {}
@@ -375,6 +411,18 @@ final class PreviewTravelPreferencesStore: TravelPreferencesStoring {
 
     func removeTrip(id: UUID) {
         preferences.trips.removeAll { $0.id == id }
+    }
+
+    func saveLibraryDevice(_ device: PackDevice) {
+        if let index = preferences.deviceLibrary.firstIndex(where: { $0.id == device.id }) {
+            preferences.deviceLibrary[index] = device
+        } else {
+            preferences.deviceLibrary.append(device)
+        }
+    }
+
+    func removeLibraryDevice(id: UUID) {
+        preferences.deviceLibrary.removeAll { $0.id == id }
     }
 
     func setFavoriteWidgetCountry(code: String?) {
