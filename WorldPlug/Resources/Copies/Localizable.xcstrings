@@ -5234,6 +5234,23 @@
         }
       }
     },
+    "trip.detail.new.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New device"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo dispositivo"
+          }
+        }
+      }
+    },
     "trip.editor.destination.placeholder": {
       "extractionState": "manual",
       "localizations": {

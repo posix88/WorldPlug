@@ -12,6 +12,21 @@ import UIKit
 @Suite("Feature view models")
 @MainActor
 struct FeatureViewModelTests {
+    @Test("trips saved with checklist progress remain readable")
+    func decodesTripWithRemovedChecklistProgress() throws {
+        let data = Data(
+            """
+            {"id":"00000000-0000-0000-0000-000000000001","countryCode":"JP","departureDate":800000000,"returnDate":800864000,"name":"Tokyo","devices":[],"completedPowerChecklistItemIDs":["plug-adapter-JP"]}
+            """.utf8
+        )
+
+        let trip = try JSONDecoder().decode(Trip.self, from: data)
+
+        #expect(trip.countryCode == "JP")
+        #expect(trip.name == "Tokyo")
+        #expect(trip.devices.isEmpty)
+    }
+
     @Test("debug overrides seed premium travel content")
     func debugOverridesSeedPremiumTravelContent() {
         let preferences = AppDebugOverrides.makeTravelPreferences(

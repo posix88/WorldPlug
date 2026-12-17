@@ -161,9 +161,12 @@ private struct TripHeaderSection: View {
         if let destination = viewModel.destination {
             Section {
                 VStack(alignment: .leading, spacing: .lg) {
-                    Text(verbatim: "\(destination.flagUnicode) \(destination.localizedName(in: locale))")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.textRegular)
+                    if let tripName = viewModel.trip.name,
+                       tripName != destination.localizedName(in: locale) {
+                        Text(verbatim: "\(destination.flagUnicode) \(destination.localizedName(in: locale))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.textRegular)
+                    }
 
                     Text(TripDateFormat.range(from: viewModel.trip, locale: locale))
                         .font(.footnote)
@@ -274,10 +277,12 @@ private struct TripDeviceRow: View {
                     Text(assessment.status.title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(assessment.status.color)
-                    Text(assessment.message)
-                        .font(.caption)
-                        .foregroundStyle(.textLight)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if assessment.status != .ready {
+                        Text(assessment.message)
+                            .font(.caption)
+                            .foregroundStyle(.textLight)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             } icon: {
                 Image(systemName: assessment.device.symbolName)
@@ -346,26 +351,25 @@ private struct TripAddDeviceSection: View {
 
     var body: some View {
         Section {
-            Button(action: viewModel.addDevice) {
+            Menu {
+                Button(action: viewModel.addDevice) {
+                    Label(LocalizationKeys.tripDetailNewDevice, systemImage: "plus")
+                }
+                .accessibilityIdentifier("trip.detail.addNewDevice")
+
+                Button(action: viewModel.browseDeviceLibrary) {
+                    Label(LocalizationKeys.deviceLibraryAddFrom, systemImage: "tray.full")
+                }
+                .accessibilityHint(LocalizationKeys.deviceLibraryOpenHint)
+                .accessibilityIdentifier("trip.detail.addFromLibrary")
+            } label: {
                 Label(LocalizationKeys.tripCheckAddDevice, systemImage: "plus")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.voltTint)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
             .accessibilityIdentifier("trip.detail.addDevice")
-
-            Button(action: viewModel.browseDeviceLibrary) {
-                Label(LocalizationKeys.deviceLibraryAddFrom, systemImage: "tray.full")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.voltTint)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(LocalizationKeys.deviceLibraryOpenHint)
-            .accessibilityIdentifier("trip.detail.addFromLibrary")
         }
         .groupedCellSurface()
     }

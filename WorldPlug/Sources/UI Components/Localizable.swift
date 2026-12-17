@@ -204,6 +204,7 @@ enum LocalizationKeys {
     static let tripEditorNameIdeaEscape = LocalizedStringResource("trip.editor.name.idea.escape")
     static let tripEditorNameIdeaMyTrip = LocalizedStringResource("trip.editor.name.idea.my.trip")
     static let tripDetailEdit = LocalizedStringResource("trip.detail.edit")
+    static let tripDetailNewDevice = LocalizedStringResource("trip.detail.new.device")
     static let tripDetailEditDeviceHint = LocalizedStringResource("trip.detail.edit.device.hint")
     static let tripDetailDevicesEmptyTitle = LocalizedStringResource("trip.detail.devices.empty.title")
     static let tripDetailDevicesEmptyDescription = LocalizedStringResource("trip.detail.devices.empty.description")

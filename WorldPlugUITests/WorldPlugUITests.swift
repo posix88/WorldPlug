@@ -66,6 +66,34 @@ final class WorldPlugUITests: XCTestCase {
         snapshot("02_tripcheck")
     }
 
+    func testTripDeviceAddMenu() {
+        let app = XCUIApplication()
+        app.tabBars.buttons["tab.trips"].tap()
+        let trip = app.buttons["trips.row.JP"]
+        XCTAssertTrue(trip.waitForExistence(timeout: 5))
+        trip.tap()
+
+        let addDevice = app.buttons["trip.detail.addDevice"]
+        XCTAssertTrue(addDevice.waitForExistence(timeout: 5))
+        app.collectionViews["trip.detail.list"].swipeUp()
+        addDevice.tap()
+        let library = app.buttons[isItalianSnapshot ? "Aggiungi dalla libreria" : "Add from library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 5), app.debugDescription)
+        library.tap()
+        let close = app.navigationBars.buttons[isItalianSnapshot ? "Chiudi" : "Close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+
+        XCTAssertTrue(addDevice.waitForExistence(timeout: 5))
+        addDevice.tap()
+        let newDevice = app.buttons[isItalianSnapshot ? "Nuovo dispositivo" : "New device"]
+        XCTAssertTrue(newDevice.waitForExistence(timeout: 5), app.debugDescription)
+        newDevice.tap()
+        XCTAssertTrue(app.navigationBars[isItalianSnapshot ? "Aggiungi un dispositivo" : "Add device"]
+            .waitForExistence(timeout: 5)
+        )
+    }
+
     func testSavedCountries() {
         let app = XCUIApplication()
         let savedTab = app.tabBars.buttons["tab.saved"]
